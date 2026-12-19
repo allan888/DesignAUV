@@ -1,0 +1,126 @@
+{
+  "dimensions": {
+    "L_base_mm": 2540.0,
+    "CUT_mm": 2460.0,
+    "L_tot_mm": 2645.9,
+    "F_mm": 786.0,
+    "A_mm": 1666.0,
+    "M_neutral_kg": 405.117
+  },
+  "all_6_green": {
+    "1_global_buckling_ratio": 1.169,
+    "1_min_ccs_pressure_ratio": 1.16,
+    "1_analytical_K_at_beta2p67": {
+      "K1": 0.959,
+      "K2": 1.192,
+      "Kl": 0.361
+    },
+    "2_fem_025_elements": 133105,
+    "2_fem_025_P_all_MPa": 452.71,
+    "2_fem_025_PJ_all_MPa": 679.01,
+    "2_low_preload_seam_mm": 0.04261,
+    "2_min_groove_with_tol_mm": 1.9369,
+    "2_backup_ring_1p88_clearance_um": 56.9,
+    "3_lid_min_gap_mm": 2.0,
+    "3_lid_tip_gap_mm": 2.8,
+    "3_bolt_in_midbody_margin_mm": 2.25,
+    "3_washer_overhang_mm2": 0.0,
+    "3_washer_flat_margin_mm": 0.4,
+    "3_washer_inner_shoulder_margin_mm": 1.313,
+    "3_shaft_offset_min_clr_mm": 5.14,
+    "4_battery_cells": 2720,
+    "4_ctrl_10S136P_peak_A": 6.19,
+    "4_prop_4kn_A_at_95eff": 3.59,
+    "4_prop_1800W_A_at_95eff": 8.46,
+    "4_battery_rib_clr_mm": 7.0,
+    "5_tc4_assembly_kg": 91.263,
+    "5_ti_bosses_kg": 0.186,
+    "5_ext_connectors_kg": 1.69,
+    "5_foam_total_L_after_3mm_skin_and_R26": 64.34,
+    "5_aft_ring_boss_cutout_2xR26_L": 0.0042,
+    "5_lead_min_fairing_clearance_mm": 6.0,
+    "5_nominal_lead_kg": 12.12,
+    "5_nominal_BG_mm": 14.78,
+    "5_delivery_with_frp_lead_kg": 8.38,
+    "5_delivery_with_frp_BG_mm": 13.18,
+    "5_triple_stack_plus8p3kg_lead_kg": 2.99,
+    "5_triple_stack_plus8p3kg_BG_mm": 10.97,
+    "5_triple_plus_1mm_foam_gap_lead_fwd_kg": 1.08,
+    "5_triple_plus_1mm_foam_gap_lead_aft_kg": 1.26,
+    "5_triple_plus_1mm_foam_gap_lead_kg": 2.34,
+    "5_triple_plus_1mm_foam_gap_BG_mm": 10.62,
+    "5_triple_plus_1mm_bow220_cap_kg": 0.76,
+    "6_range_2p13_lin_5W_km": 212.83,
+    "6_range_2p13_lin_6W_km": 211.85,
+    "6_range_2p13_lin_10W_km": 206.0,
+    "6_range_2p13_flat080_5W_km": 206.13,
+    "6_pass200_band_linear_kn": [
+      1.997,
+      2.225
+    ],
+    "6_pass200_band_flat080_kn": [
+      1.997,
+      2.163
+    ]
+  },
+  "delivery_baseline": {
+    "description": "含 3 mm 玻钢艏/艉外罩净重 (+3.40 kg)，表 05 / 图 4 / 耦合回转均以此为正式交付基准",
+    "lead_fwd_kg": 2.181,
+    "lead_aft_kg": 6.202,
+    "lead_total_kg": 8.383,
+    "BG_mm": 13.18,
+    "bow220_cap_kg": 1.541,
+    "min_lead_fairing_clr_mm": 6.0
+  },
+  "maneuver_2p13kn": {
+    "baseline": "delivery_with_frp",
+    "Iz_kgm2": 117.16,
+    "J_add_kgm2": 130.71,
+    "mu_crit": 0.2185,
+    "trials": [
+      {
+        "u_kn": 2.13,
+        "deg": 15,
+        "R": 87.67,
+        "Dt": 175.1,
+        "advance": 86.2,
+        "transfer": 82.9,
+        "t360": 496.6
+      },
+      {
+        "u_kn": 2.13,
+        "deg": 25,
+        "R": 48.88,
+        "Dt": 97.4,
+        "advance": 48.5,
+        "transfer": 44.7,
+        "t360": 275.5
+      }
+    ]
+  },
+  "frp_3mm_fairing_check": {
+    "ok": true,
+    "lead_total_kg": 8.38,
+    "BG_mm": 13.18
+  },
+  "triple_stack_8p3kg_check": {
+    "ok": true,
+    "lead_fwd_kg": 1.33,
+    "lead_aft_kg": 1.66,
+    "lead_total_kg": 2.99,
+    "BG_mm": 10.97,
+    "with_1mm_foam_gap_ok": true,
+    "with_1mm_foam_gap_lead_kg": 2.34,
+    "with_1mm_foam_gap_BG_mm": 10.62
+  },
+  "aft_ring_boss_cutout": {
+    "boss_hit_s_mm": 1833.92,
+    "cutout_R26_start_s_mm": 1831.53,
+    "cutout_vol_2x_L": 0.0042
+  },
+  "propulsion_4kn": {
+    "watts": 763.6,
+    "rpm": 1441.3,
+    "rated_W": 1800
+  }
+}
