@@ -1,0 +1,5 @@
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+# 可选（仅在重新导出三维 STEP 文件时使用）：
+# cadquery-ocp
