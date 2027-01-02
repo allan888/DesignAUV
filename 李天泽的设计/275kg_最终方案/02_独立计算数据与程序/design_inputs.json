@@ -1,0 +1,135 @@
+{
+  "hull": {
+    "diameter_m": 0.5,
+    "nose_length_m": 0.36,
+    "tail_length_m": 0.36,
+    "tail_tip_radius_m": 0.06
+  },
+  "environment": {
+    "surface_density": 1025,
+    "bulk_modulus_Pa": 2250000000.0,
+    "gravity": 9.81,
+    "depth_m": 1000,
+    "pressure_factor": 1.5,
+    "viscosity_m2_s": 1.3e-06
+  },
+  "material": {
+    "grade": "Al440",
+    "E_MPa": 71000.0,
+    "yield_MPa": 440.0,
+    "density_kg_m3": 2800.0,
+    "poisson": 0.33
+  },
+  "shell": {
+    "outer_radius_mm": 229,
+    "cylinder_thickness_mm": 12,
+    "front_head_thickness_mm": 12,
+    "rear_head_thickness_mm": 10,
+    "join_budget_kg": 6.0,
+    "deduction_mm": 0.5,
+    "transition_mm": 85,
+    "flange_extension_mm": 12
+  },
+  "battery": {
+    "control_series": 8,
+    "control_parallel": 132,
+    "drive_series": 60,
+    "drive_parallel": 18,
+    "cell_mass_kg": 0.0455,
+    "cell_energy_Wh": 8.14,
+    "efficiency": 0.81,
+    "cell_diameter_mm": 18.3,
+    "cell_length_mm": 65.2,
+    "pitch_mm": 19.3,
+    "axial_pitch_mm": 77.2
+  },
+  "layout": {
+    "packing_mode": "even",
+    "tail_flood_fraction": 0.6,
+    "keel_kg": 0,
+    "extra_length_m": 0,
+    "control_power_W": 154.0,
+    "drive_voltage_grade": 260,
+    "actuator_model": "Z5-10",
+    "control_power_breakdown": {
+      "required_equipment_W": 130,
+      "auxiliary_W": 5,
+      "VBS_W": 2,
+      "actuator_signal_W": 7.92,
+      "actuator_average_motor_W": 7.500000000000001
+    }
+  },
+  "foam": {
+    "density_kg_m3": 390,
+    "compression_fraction": 0.01
+  },
+  "model": {
+    "max_roll_delta_deg": 15,
+    "rpm_multiplier": 0.75,
+    "prop_power_coefficients": [
+      8,
+      38,
+      0.69
+    ],
+    "prop_rpm_thrust_kg": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      30,
+      42
+    ],
+    "prop_rpm": [
+      570,
+      820,
+      1030,
+      1180,
+      1300,
+      1420,
+      1530,
+      1730,
+      1750
+    ],
+    "mother_speed_kn": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5,
+      5
+    ],
+    "mother_drag_N": [
+      3.72,
+      8.13,
+      14.2,
+      21.89,
+      31.21,
+      42.12,
+      54.64,
+      68.74,
+      84.42
+    ]
+  },
+  "mesh": {
+    "levels": [
+      [
+        1,
+        8
+      ],
+      [
+        0.5,
+        10
+      ],
+      [
+        0.25,
+        14
+      ]
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 [
   {
     "kind": "hull",
-    "transition": 85.0,
+    "transition": 85,
     "t": 11.5,
     "th": 9.5,
     "dx": 1.0,
@@ -19,7 +19,7 @@
   },
   {
     "kind": "hull",
-    "transition": 85.0,
+    "transition": 85,
     "t": 11.5,
     "th": 9.5,
     "dx": 0.5,
@@ -34,5 +34,23 @@
     "cylinder_mid_max": 239.7223199359639,
     "head_max": 277.3621238345531,
     "joint_max": 252.02134625120388
+  },
+  {
+    "kind": "hull",
+    "transition": 85,
+    "t": 11.5,
+    "th": 9.5,
+    "dx": 0.25,
+    "nr": 14,
+    "nodes": 65867,
+    "elements": 122948,
+    "peak_vm": 278.47976834316523,
+    "peak_r": 214.30766757137408,
+    "peak_s": 698.4166666666666,
+    "max_disp": 0.753244936961453,
+    "net_axial_load": 0.0,
+    "cylinder_mid_max": 243.14393008906652,
+    "head_max": 278.47976834316523,
+    "joint_max": 270.8340651107145
   }
 ]

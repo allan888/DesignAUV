@@ -1,54 +1,27 @@
-"""Axisymmetric small-strain linear elastic solid FEM. Units mm, N, MPa.
-Not a buckling/contact model. Uses 3-point triangle integration and benchmark cases.
+"""Axisymmetric linear elastic exterior-pressure FEM (mm, N, MPa).
+Geometry, material, pressure and mesh passed by caller; no absolute paths or source rewriting.
+Not a contact or non-axisymmetric buckling simulation.
 """
 from pathlib import Path
-import math,json,time
+import math
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
-P=Path('/workspace/scratch/e2ccefdf136e');E=71000.;nu=.33;p=15.116678433479832;Lc=875.;TRANS=20.;TC=20.;TH=12.
-lam=E*nu/((1+nu)*(1-2*nu));mu=E/(2*(1+nu));D=np.full((4,4),lam);D[3,:]=0;D[:,3]=0
-for i in range(3):D[i,i]+=2*mu
-D[3,3]=mu
-G=np.array([[2/3,1/6,1/6],[1/6,2/3,1/6],[1/6,1/6,2/3]])
-
-def profiles(s,kind):
- if kind=='cylinder':return 215-TC,215.
- if kind=='sphere':
-  return math.sqrt(max(0,(215-TH)**2-s*s)),math.sqrt(max(0,215**2-s*s))
- if s<0:d=-s
- elif s>Lc:d=s-Lc
- else:d=None
- if d is None:
-  ri,ro=215-TC,215.
- else:
-  ri0=math.sqrt(max(0,(215-TH)**2-d*d));ro=math.sqrt(max(0,215**2-d*d))
-  if d<=12:ri=215-TC
-  elif d<12+TRANS:
-   u=(d-12)/TRANS;u=u*u*(3-2*u);ri=(215-TC)*(1-u)+ri0*u
-  else:ri=ri0
-  if d<4:
-   u=d/4;u=u*u*(3-2*u);ro+=12*(1-u)
- if 0<=s<=Lc:
-  dist=min(s,Lc-s)
-  if dist<=16:ro=227.
-  elif dist<24:
-   u=(dist-16)/8;u=u*u*(3-2*u);ro=227-12*u
-  for c in np.arange(1,9)*Lc/9:
-   q=abs(s-c)
-   if q<=26:ro=max(ro,223.)
-   elif q<30:
-    u=(q-26)/4;u=u*u*(3-2*u);ro=max(ro,223-8*u)
- return ri,ro
-
-def solve(kind,dx,nr):
- if kind=='cylinder':start,end=0.,Lc;mid=Lc/2
- elif kind=='sphere':start,end=-215.,215.;mid=0.
- else:start,end=-215.,Lc+215;mid=Lc/2
+def solve(section,pressure_MPa,dx,nr,profile,output_dir,*,deduction,transition):
+ kind="hull"
+ ro0=section['ro']; Lc=section['L']; TC=section['t']-deduction; TH=section['th']-deduction; TF=section['front_th']-deduction
+ TRANS=transition; RO=ro0; BW=section['b']; RH=section['h']-deduction; NR=section['nr']
+ start,end=-RO,Lc+RO;mid=Lc/2
  ss=np.arange(start,end,dx).tolist()+[start,end,mid]
- if kind=='hull':
-  ss+=[-(215-TH),-(12+TRANS),-12,-4,0,16,24,Lc-24,Lc-16,Lc,Lc+4,Lc+12,Lc+12+TRANS,Lc+215-TH]
-  for c in np.arange(1,9)*Lc/9:ss +=[c-30,c-26,c,c+26,c+30]
+ ss += [-(RO-TF),-12-TRANS,-30,-22,-12,0,22,30,Lc-30,Lc-22,Lc,Lc+12,Lc+12+TRANS,Lc+RO-TH]
+ for c in np.arange(1,NR+1)*Lc/(NR+1):ss += [c-BW/2,c-BW/2+4,c,c+BW/2-4,c+BW/2]
+ def profiles(s,kind):
+  return profile(s,RO,TC,TH,Lc,BW,RH,NR,front_th=TF)
+ E=section['E_MPa'];nu=section['nu'];p=pressure_MPa
+ lam=E*nu/((1+nu)*(1-2*nu));mu=E/(2*(1+nu));D=np.full((4,4),lam);D[3,:]=0;D[:,3]=0
+ for i in range(3):D[i,i]+=2*mu
+ D[3,3]=mu
+ G=np.array([[2/3,1/6,1/6],[1/6,2/3,1/6],[1/6,1/6,2/3]])
  ss=np.unique(np.round(ss,8));ss.sort()
  pts=[];rows=[]
  for s in ss:
@@ -86,9 +59,6 @@ def solve(kind,dx,nr):
  for a,b in zip(rows[:-1],rows[1:]):
   i,j=a[-1],b[-1];v=pts[j]-pts[i];ell=np.linalg.norm(v)
   if ell>0:edge(i,j,-p*np.array([v[1],-v[0]])/ell)
- if kind=='cylinder':
-  zstress=-p*215**2/(215**2-195**2)
-  for j in range(nr):edge(rows[0][j],rows[0][j+1],[0,-zstress]);edge(rows[-1][j],rows[-1][j+1],[0,zstress])
  fix=set(2*i for i,(r,s) in enumerate(pts) if r<1e-8)
  fix.add(2*int(np.argmin(abs(pts[:,1]-mid)))+1)
  nd=2*len(pts);K=coo_matrix((vals,(ii,jj)),shape=(nd,nd)).tocsr();free=np.setdiff1d(np.arange(nd),list(fix));u=np.zeros(nd);u[free]=spsolve(K[free][:,free],F[free])
@@ -96,16 +66,7 @@ def solve(kind,dx,nr):
  for ids,dofs,B,c,A in info:
   st=D@B@u[dofs];vm=math.sqrt(.5*((st[0]-st[1])**2+(st[1]-st[2])**2+(st[2]-st[0])**2)+3*st[3]**2);stress.append(vm);cent.append(c)
  stress=np.array(stress);cent=np.array(cent);imax=stress.argmax();out=dict(kind=kind,transition=TRANS,t=TC,th=TH,dx=dx,nr=nr,nodes=len(pts),elements=len(elems),peak_vm=float(stress[imax]),peak_r=float(cent[imax,0]),peak_s=float(cent[imax,1]),max_disp=float(np.max(np.linalg.norm(u.reshape(-1,2),axis=1))),net_axial_load=float(F[1::2].sum()))
- if kind in ['cylinder','sphere']:
-  if kind=='cylinder':exact=math.sqrt(3)*p*215**2*195**2/(215**2-195**2)/cent[:,0]**2
-  else:exact=1.5*p*215**3*203**3/(215**3-203**3)/np.linalg.norm(cent,axis=1)**3
-  weights=np.array([a[4]*a[3][0] for a in info]);out['relative_L2_error']=float(math.sqrt(np.sum(weights*(stress-exact)**2)/np.sum(weights*exact**2)))
  if kind=='hull':
   for name,mask in [('cylinder_mid',(cent[:,1]>.1*Lc)&(cent[:,1]<.9*Lc)&(cent[:,0]<RO-TC+3)),('head',(cent[:,1]<-32)|(cent[:,1]>Lc+32)),('joint',((cent[:,1]>=-32)&(cent[:,1]<32))|((cent[:,1]>Lc-32)&(cent[:,1]<=Lc+32)))]:out[name+'_max']=float(stress[mask].max()) if mask.any() else None
-  np.savez_compressed(P/f'inspect/fem_{kind}_T{TRANS}_t{TC}_{dx}_{nr}.npz',points=pts,elements=np.array(elems),displacement=u,stress=stress,centroids=cent)
+  np.savez_compressed(output_dir/f'fem_{dx}_{nr}.npz',points=pts,elements=np.array(elems),displacement=u,stress=stress,centroids=cent)
  return out
-if __name__=='__main__':
- out=[]
- for kind,dx,nr in [('cylinder',4,4),('cylinder',2,6),('sphere',4,4),('sphere',2,6),('hull',4,4),('hull',2,6),('hull',1,8)]:
-  t=time.time();r=solve(kind,dx,nr);out.append(r);print(r,'seconds',round(time.time()-t,2),flush=True)
- (P/'inspect/fem_results.json').write_text(json.dumps(out,indent=2))
